@@ -1,5 +1,6 @@
 import asyncHandler from "express-async-handler";
 import User from "../models/userModel.js";
+import cloudinary from "../config/cloudinary.js";
 const getUsers = asyncHandler(async (req, res) => {
   const users = await User.find({}).select("-password");
   res.json(users);
@@ -39,6 +40,57 @@ const createUser = asyncHandler(async (req, res) => {
   }
 });
 
+// Update user
+
+const updateUser = asyncHandler(async (req, res) => {
+  const user = await User.findById(req.params.id);
+
+  if (!user) {
+    res.status(404);
+    throw new Error("User not found");
+  }
+  // Allow updates by the user themselves or admins
+
+  if (
+    user._id.toString() !== req.user._id.toString() &&
+    req.user.role !== "admin"
+  ) {
+    res.status(403);
+    throw new Error("Not authorized to update this user");
+  }
+
+  user.name = req.body.name || user.name;
+  if (req.body.password) {
+    user.password = req.body.password;
+  }
+  if (req.body.role) {
+    user.role = req.body.role;
+  }
+  user.addresses = req.body.addresses || user.addresses;
+
+  // Image Setup
+
+  if (req.body.avatar && req.body.avatar !== user.avatar) {
+    // Upload user to Cloudinary
+    const result = await cloudinary.uploader.upload(req.body.avatar, {
+      folder: "babymart/avatars",
+    });
+
+    user.avatar = result.secure_url;
+  }
+
+  const updatedUser = await user.save();
+
+  res.json({
+    _id: updatedUser._id,
+    name: updatedUser.name,
+    email: updatedUser.email,
+    avatar: updatedUser.avatar,
+    role: updatedUser.role,
+    addresses: updatedUser.addresses,
+  });
+});
+
 // Delete user
 const deleteUser = asyncHandler(async (req, res) => {
   const user = await User.findById(req.params.id);
@@ -59,4 +111,4 @@ const deleteUser = asyncHandler(async (req, res) => {
   }
 });
 
-export { getUsers, createUser, deleteUser };
+export { getUsers, createUser, deleteUser, updateUser };

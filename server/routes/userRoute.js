@@ -3,6 +3,7 @@ import {
   createUser,
   deleteUser,
   getUsers,
+  updateUser,
 } from "../controllers/userController.js";
 import { admin, protect } from "../middleware/authMiddleware.js";
 
@@ -13,6 +14,9 @@ router
   .get(protect, admin, getUsers)
   .post(protect, admin, createUser);
 
-router.route("/:id").delete(protect, admin, deleteUser);
+router
+  .route("/:id")
+  .put(protect, updateUser)
+  .delete(protect, admin, deleteUser);
 
 export default router;

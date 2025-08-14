@@ -37,7 +37,8 @@ app.use(
 );
 
 // Increase body size limit for JSON and URL-encoded payloads
-app.use(express.json());
+app.use(express.json({ limit: "10mb" }));
+app.use(express.urlencoded({ limit: "10mb", extended: true }));
 // Routes
 app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoute);
