@@ -7,4 +7,11 @@ interface UserType {
   createdAt: string;
 }
 
-export type { UserType };
+interface Brand {
+  _id: string;
+  name: string;
+  image?: string; // Image is optional
+  createdAt: string;
+}
+
+export type { UserType, Brand };

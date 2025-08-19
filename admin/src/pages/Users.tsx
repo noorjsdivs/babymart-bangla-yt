@@ -126,7 +126,7 @@ const Users = () => {
           role: roleFilter === "all" ? undefined : roleFilter,
         },
       });
-      // setUsers(response?.data);
+
       if (response.data.users) {
         setUsers(response.data.users);
         setTotal(response.data.total || response.data.users.length);
@@ -142,10 +142,6 @@ const Users = () => {
       setLoading(false);
     }
   };
-
-  useEffect(() => {
-    fetchUsers();
-  }, [page, roleFilter]);
 
   const handleAddUser = async (data: FormData) => {
     setFormLoading(true);
@@ -192,6 +188,18 @@ const Users = () => {
       setRefreshing(false);
     }
   };
+
+  const filteredUser = users.filter((user) => {
+    const matchesSearch =
+      user.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      user.email.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesRole = roleFilter === "all" || user.role === roleFilter;
+    return matchesSearch && matchesRole;
+  });
+
+  useEffect(() => {
+    fetchUsers();
+  }, [page, roleFilter]);
 
   const handleDelete = (user: User) => {
     setSelectedUser(user);
@@ -278,7 +286,7 @@ const Users = () => {
         <div className="flex items-center gap-4">
           <div className="text-blue-600 flex items-center gap-1">
             <Users2 className="w-8 h-8" />
-            <p className="text-2xl font-bold">{users?.length}</p>
+            <p className="text-2xl font-bold">{total}</p>
           </div>
           <Button
             variant={"outline"}
@@ -341,8 +349,8 @@ const Users = () => {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {users?.length > 0 ? (
-              users?.map((user) => (
+            {filteredUser?.length > 0 ? (
+              filteredUser?.map((user) => (
                 <TableRow key={user?._id}>
                   <TableCell>
                     <div className="h-12 w-12 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 font-semibold shadow-sm overflow-hidden">
